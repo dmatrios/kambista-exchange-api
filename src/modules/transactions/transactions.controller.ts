@@ -15,6 +15,8 @@ import {
   ApiCreatedResponse,
   ApiOkResponse,
   ApiProperty,
+  ApiExtraModels,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import {
   TransactionResponseDto,
@@ -26,6 +28,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { HistoryQueryDto } from './dto/history-query.dto';
 import { TransactionsService } from './transactions.service';
+import { HistoryPageDto } from './dto/history-response.dto';
 
 class TransactionIdParams {
   @IsMongoId()
@@ -37,6 +40,7 @@ class TransactionIdParams {
 }
 
 @ApiTags('transactions')
+@ApiExtraModels(HistoryPageDto, TransactionResponseDto)
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('transactions')
@@ -54,7 +58,19 @@ export class TransactionsController {
   }
 
   @Get('history')
-  @ApiOkResponse({ type: [TransactionResponseDto] })
+  @ApiOkResponse({
+    schema: {
+      oneOf: [
+        {
+          type: 'array',
+          items: { $ref: getSchemaPath(TransactionResponseDto) },
+        },
+        { $ref: getSchemaPath(HistoryPageDto) },
+      ],
+    },
+    description:
+      'Con page o limit devuelve una página; sin ambos conserva el array del contrato inicial.',
+  })
   @ApiOperation({
     summary: 'Consultar el historial propio o, para admin, el de otro usuario',
   })

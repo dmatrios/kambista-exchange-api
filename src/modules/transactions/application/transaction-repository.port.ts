@@ -26,6 +26,13 @@ export interface AdminTransactionRecord extends TransactionRecord {
 }
 
 export interface TransactionRepositoryPort {
+  findHistoryPage(
+    userId: string,
+    start: Date,
+    endExclusive: Date,
+    page: number,
+    limit: number,
+  ): Promise<{ items: TransactionRecord[]; total: number }>;
   create(input: NewTransactionRecord): Promise<TransactionRecord>;
   findById(id: string, userId?: string): Promise<TransactionRecord | null>;
   findActivity(userId?: string): Promise<AdminTransactionRecord[]>;

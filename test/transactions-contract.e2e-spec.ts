@@ -196,8 +196,15 @@ describe('transaction HTTP contract', () => {
         content: {
           'application/json': {
             schema: {
-              type: 'array',
-              items: { $ref: '#/components/schemas/TransactionResponseDto' },
+              oneOf: [
+                {
+                  type: 'array',
+                  items: {
+                    $ref: '#/components/schemas/TransactionResponseDto',
+                  },
+                },
+                { $ref: '#/components/schemas/HistoryPageDto' },
+              ],
             },
           },
         },

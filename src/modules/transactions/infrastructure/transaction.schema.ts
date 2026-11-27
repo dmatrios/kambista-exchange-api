@@ -42,5 +42,5 @@ export class Transaction {
 
 export type TransactionDocument = HydratedDocument<Transaction>;
 export const TransactionSchema = SchemaFactory.createForClass(Transaction);
-TransactionSchema.index({ userId: 1, fecha: -1 });
+TransactionSchema.index({ userId: 1, fecha: -1, _id: -1 });
 TransactionSchema.index({ fecha: -1, _id: -1 });

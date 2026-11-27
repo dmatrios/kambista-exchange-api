@@ -99,7 +99,16 @@ export class TransactionsService {
   async history(
     user: AuthenticatedUser,
     query: HistoryQueryDto,
-  ): Promise<TransactionResponse[]> {
+  ): Promise<
+    | TransactionResponse[]
+    | {
+        items: TransactionResponse[];
+        total: number;
+        page: number;
+        limit: number;
+        pages: number;
+      }
+  > {
     if (
       user.role === UserRole.Admin &&
       query.userId &&
@@ -115,6 +124,25 @@ export class TransactionsService {
     const endExclusive = new Date(endStart.getTime() + 24 * 60 * 60 * 1000);
     const userId =
       user.role === UserRole.Admin && query.userId ? query.userId : user.userId;
+
+    if (query.page !== undefined || query.limit !== undefined) {
+      const page = query.page ?? 1;
+      const limit = query.limit ?? 20;
+      const result = await this.transactions.findHistoryPage(
+        userId,
+        start,
+        endExclusive,
+        page,
+        limit,
+      );
+      return {
+        items: result.items.map((item) => this.toResponse(item)),
+        total: result.total,
+        page,
+        limit,
+        pages: Math.ceil(result.total / limit),
+      };
+    }
 
     const transactions = await this.transactions.findHistory(
       userId,

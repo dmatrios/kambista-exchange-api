@@ -44,9 +44,44 @@ export class MongooseTransactionRepository implements TransactionRepositoryPort 
         userId: new Types.ObjectId(userId),
         fecha: { $gte: start, $lt: endExclusive },
       })
-      .sort({ fecha: -1 })
+      .sort({ fecha: -1, _id: -1 })
       .exec();
     return transactions.map((transaction) => this.toRecord(transaction));
+  }
+
+  async findHistoryPage(
+    userId: string,
+    start: Date,
+    endExclusive: Date,
+    page: number,
+    limit: number,
+  ) {
+    const filter = {
+      userId: new Types.ObjectId(userId),
+      fecha: { $gte: start, $lt: endExclusive },
+    };
+    // A single aggregation keeps the count and page on the same read.
+    const [result] = await this.transactions
+      .aggregate<{
+        items: (Transaction & { _id: Types.ObjectId })[];
+        count: { value: number }[];
+      }>([
+        { $match: filter },
+        { $sort: { fecha: -1, _id: -1 } },
+        {
+          $facet: {
+            items: [{ $skip: (page - 1) * limit }, { $limit: limit }],
+            count: [{ $count: 'value' }],
+          },
+        },
+      ])
+      .exec();
+    return {
+      items: (result?.items ?? []).map((record) =>
+        this.toRecord({ ...record, id: record._id.toString() }),
+      ),
+      total: result?.count[0]?.value ?? 0,
+    };
   }
 
   async findById(
