@@ -190,8 +190,8 @@ Para ver los mensajes de los servicios en Docker usa `docker compose logs --tail
 ```powershell
 pnpm run lint
 pnpm run format:check
-pnpm test -- --runInBand
-pnpm run test:e2e -- --runInBand
+pnpm test --runInBand
+pnpm run test:e2e --runInBand
 pnpm run build
 ```
 
