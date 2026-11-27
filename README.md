@@ -213,4 +213,4 @@ Las sesiones vencen a los 15 minutos por defecto. Refresh tokens, paginación de
 - [Rutas y respuestas](docs/api.md)
 - [Arquitectura y modelo de datos](docs/arquitectura.md)
 - [Guía de contribución](CONTRIBUTING.md)
-- [Requisitos y estado de entrega](docs/entrega.md)
+- [Alcance, requisitos y limitaciones](docs/entrega.md)

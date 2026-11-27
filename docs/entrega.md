@@ -1,86 +1,73 @@
-# Revisión de entrega
+# Alcance de la implementación
 
-El 27 de noviembre de 2026 se comparó la implementación con el documento original «Kambista Fullstack!», entregado como `prueba -tecnica (1).md`. Las rutas, las fórmulas, los roles y los campos de respuesta coinciden con ese enunciado.
+La solución implementa el flujo de autenticación, cambio USD/PEN e historial del reto Kambista Fullstack!. Este documento relaciona los requisitos con el código y las comprobaciones disponibles.
 
-La prueba pide operar entre USD y PEN. Refresh tokens, paginación y logging estructurado aparecen como puntos extra opcionales.
-
-## Requisitos
+## Requisitos funcionales
 
 | Requisito | Implementación | Comprobación |
 | --- | --- | --- |
-| Registro | AuthService, registro web, bcrypt y correo único | Pruebas de autenticación y recorrido local con MongoDB |
-| Login | JWT y cookie HttpOnly en Nuxt | Pruebas de autenticación, Playwright y sesión contra la API |
-| Roles | El usuario consulta su historial e ignora userId. El admin puede consultar otra cuenta | Pruebas del servicio y HTTP, incluido userId con formato inválido para una cuenta normal |
-| Cotización | Consulta inicial, sincronización cada 30 segundos y caché | Consulta al proveedor e integración local |
-| Conversión | USD/PEN, Decimal.js, validación del monto y persistencia | Pruebas de cálculo, contrato HTTP y conversión local recuperada en historial |
-| Historial | Rango inclusivo de Lima, array ordenado y filtro por permisos | Pruebas del servicio, contrato HTTP, calendario y búsqueda en Playwright |
-| Detalle | Operación por ID con permisos y cotización guardada | Pruebas de acceso del servicio y navegación en Playwright |
-| Administración | Búsqueda por nombre/correo, últimas 50 operaciones y avisos SSE | Pruebas de rol, publicación después de persistir, cierre al vencer el JWT e integración local con Nuxt y MongoDB |
-| Cierre de sesión | Borrado de cookie y estado de Pinia | Playwright comprueba que la salida vuelve al login |
-| Rutas protegidas | Middleware de Nuxt y guards de Nest | Playwright comprueba redirección sin sesión |
+| Registro | Hash de contraseña con bcrypt, correo único y rol user asignado en el servidor | Pruebas de autenticación e integración local con MongoDB |
+| Login | JWT con expiración y cookie HttpOnly en la web | Pruebas de autenticación y recorrido de interfaz |
+| Roles | El usuario consulta su historial e ignora userId. El administrador puede consultar otra cuenta | Pruebas del servicio y del contrato HTTP |
+| Cotización | Consulta inicial a SUNAT, sincronización cada 30 segundos, persistencia y caché | Integración local con el proveedor y MongoDB |
+| Conversión | Cálculo en el servidor con Decimal.js y persistencia de la tasa aplicada | Pruebas de cálculo, contrato HTTP e integración local |
+| Historial | Array de operaciones ordenado por fecha, rango inclusivo de Lima y filtro por permisos | Pruebas del servicio, contrato HTTP y búsqueda en la interfaz |
+| Cierre de sesión | Borrado de cookie y estado de sesión | Prueba de navegación de vuelta al login |
+| Rutas protegidas | Middleware de Nuxt y guards JWT en Nest | Prueba de redirección sin sesión y comprobaciones de permisos en la API |
 
-Playwright usa respuestas simuladas para repetir escenarios de forma estable. La integración local se comprobó por separado con la API, Nuxt y MongoDB.
+Las peticiones y respuestas están descritas en [API](api.md) y en Swagger, disponible en `/docs` al iniciar el backend.
 
-## Stack y documentación
+## Arquitectura
 
-| Punto del enunciado | Entrega |
+| Área | Organización |
 | --- | --- |
-| Node.js, TypeScript y MongoDB | API NestJS con adaptadores Mongoose |
-| Clean Architecture y DDD | Módulos de autenticación, usuarios, cotizaciones y operaciones. Puertos de repositorio, adaptadores de persistencia y cálculo de conversión aislado en dominio |
-| Vue 3 o Nuxt | Aplicación Nuxt en su propio repositorio |
-| Pruebas | Unitarias, contratos HTTP y recorridos de interfaz |
-| Swagger | Entradas, parámetros y respuestas de autenticación y operaciones |
-| Dos repositorios públicos | API y web publicadas con historial de commits descriptivos |
-| Instrucciones de ejecución | README y .env.example en cada repositorio |
+| Backend | Módulos de autenticación, usuarios, cotizaciones y operaciones. Inyección de dependencias y puertos para los repositorios |
+| Dominio | Cálculo de conversión aislado en `transactions/domain` |
+| Persistencia | Adaptadores Mongoose y almacenamiento de importes con Decimal128 |
+| Frontend | Páginas, componentes reutilizables, composables, Pinia y rutas servidoras de Nuxt |
+| Sesión web | JWT en cookie HttpOnly. Nuxt añade el Bearer token al comunicarse con la API |
+| Automatización | Instalación, lint, formato, pruebas y build en GitHub Actions. El frontend incluye comprobación de tipos y Chromium |
 
-## Puntos extra senior
+Las decisiones sobre redondeo, vigencia de cotización, fechas y persistencia se describen en [Arquitectura](arquitectura.md).
 
-Estado de los ocho aspectos del enunciado original.
+## Aspectos adicionales del enunciado
 
-| Aspecto | Estado | Qué hay en el proyecto |
+| Aspecto | Estado | Implementación y alcance |
 | --- | --- | --- |
 | Rate limiting en auth | Implementado | Registro y login limitados a 5 solicitudes por minuto por IP con ThrottlerGuard. El límite cuenta todos los intentos |
-| Refresh tokens | Pendiente | El JWT vence a los 15 minutos por defecto y se vuelve a iniciar sesión |
-| Paginación en historial | Pendiente | El historial conserva el array original. El límite de 50 resultados de Actividad corresponde a otra consulta y no es paginación |
-| Caché del tipo de cambio | Implementado | ExchangeRatesService conserva la última cotización en memoria y comprueba su vigencia antes de usarla |
-| Logging estructurado | Pendiente | Hay mensajes de Nest para inicio y sincronización. Falta el registro estructurado de usuario, endpoint y duración |
-| Manejo de errores robusto | Implementado | Errores de validación, credenciales, duplicados, permisos, operación inexistente y cotización ausente o vencida. La web muestra errores y permite reintentar |
-| Tests E2E | Parcial | Playwright cubre login, conversión e historial con respuestas simuladas. Las pruebas HTTP cubren contratos. Falta automatizar el recorrido completo desde registro con MongoDB real |
-| Decisiones documentadas | Implementado | README y arquitectura explican Decimal.js, redondeo, persistencia de tasas, vigencia de cotización, fechas de Lima y permisos |
+| Refresh tokens | Pendiente | El JWT vence a los 15 minutos por defecto. La sesión se recupera iniciando sesión de nuevo |
+| Paginación en historial | Pendiente | El endpoint de historial conserva el array solicitado. La consulta administrativa de las últimas 50 operaciones tiene un límite fijo |
+| Caché del tipo de cambio | Implementado | ExchangeRatesService mantiene la última cotización en memoria y comprueba su vigencia |
+| Logging estructurado | Pendiente | Se registran mensajes de Nest para inicio y sincronización. Queda pendiente incorporar usuario, endpoint y duración a un formato estructurado |
+| Manejo de errores | Implementado | Respuestas específicas para validación, credenciales, duplicados, permisos, operación inexistente y cotización ausente o vencida |
+| Tests E2E | Parcial | Playwright cubre login, conversión e historial con respuestas simuladas. Las pruebas HTTP validan contratos y permisos. El recorrido automatizado completo con MongoDB real queda pendiente |
+| Decisiones documentadas | Implementado | README y documentación de arquitectura explican aritmética decimal, redondeo, tasas guardadas, vigencia, fechas de Lima y permisos |
 
-El balance es de cuatro aspectos implementados, uno parcial y tres pendientes.
+## Funcionalidades adicionales
 
-## Otros criterios con puntuación adicional
+- Detalle de operación con importes, tasa aplicada, fecha y número de operación.
+- Búsqueda administrativa de personas por nombre o correo.
+- Vista administrativa con las últimas 50 operaciones y avisos SSE después de su persistencia.
+- Calendario con selección de mes y año, filtros por fechas y restauración del rango inicial.
+- Comprobante de confirmación con manejo de foco y presentación adaptada a móvil.
+- Dockerfile por aplicación y Compose para la API y MongoDB.
 
-| Criterio | Evidencia para la revisión técnica |
+Los avisos SSE funcionan dentro de una instancia de la API. Un despliegue con varias instancias requiere un mecanismo compartido de eventos.
+
+## Verificación
+
+| Nivel | Alcance |
 | --- | --- |
-| Arquitectura backend | Módulos por responsabilidad, inyección de dependencias, puertos de repositorio, adaptadores Mongoose y cálculo puro en dominio |
-| Arquitectura frontend | Páginas, componentes, composables, Pinia y rutas servidoras de Nuxt con responsabilidades propias |
-| Código limpio | Componentes compartidos para campos, calendario y comprobantes. Utilidades de cálculo y presentación. Lint, formato, tipos y pruebas en CI |
-| Detalles de UI/UX | Estados de carga, error y vacío, validación de montos, calendario, foco del modal y vistas adaptadas a móvil. La revisión completa de teclado y contraste sigue pendiente |
+| Pruebas unitarias | Autenticación, conversión, permisos, publicación de eventos y cierre del canal al vencer el JWT |
+| Pruebas HTTP | Salud, validaciones, campos de respuesta, formato del historial y definición OpenAPI. Utilizan repositorios controlados |
+| Pruebas de navegador | Formularios, conversión, comprobante, calendario, historial y administración. Utilizan respuestas simuladas |
+| Integración local | Registro, login, conversión e historial con MongoDB. También se comprobó el aviso SSE a través de Nuxt y la consulta administrativa con el usuario de la operación |
 
-La actividad administrativa en vivo, el detalle de operación y Docker son mejoras adicionales. Los avisos SSE se comprobaron también con Nuxt, la API y MongoDB reales.
+La inspección completa de contraste y navegación por teclado está pendiente. La cobertura automatizada de tamaños de pantalla está detallada en la [documentación del frontend](https://github.com/dmatrios/kambista-exchange-web/blob/main/docs/diseno.md).
 
-## Mejoras incluidas
+## Repositorios
 
-La aplicación tiene límite de solicitudes en autenticación, caché de cotización, control de vigencia, manejo de errores, Docker y comprobante de la operación. Ambos repositorios incluyen un workflow para instalar, revisar, probar y compilar.
+- [Backend](https://github.com/dmatrios/kambista-exchange-api)
+- [Frontend](https://github.com/dmatrios/kambista-exchange-web)
 
-Los refresh tokens, la paginación y el logging estructurado quedan como extras pendientes. El contrato actual de historial conserva el array solicitado.
-
-Las pruebas de interfaz cubren login, conversión, comprobante e historial. Registro se comprobó en la integración local. Una prueba automatizada que recorra registro → login → conversión → historial con MongoDB real sigue siendo una mejora posible para el punto extra de E2E.
-
-## Publicación
-
-Los dos repositorios están publicados en la rama `main`.
-
-- [API](https://github.com/dmatrios/kambista-exchange-api)
-- [Web](https://github.com/dmatrios/kambista-exchange-web)
-
-El 27 de noviembre de 2026 pasaron las comprobaciones de GitHub Actions desde una copia limpia de cada repositorio. La API completó instalación, lint, formato, pruebas y build. La web completó además tipos y las pruebas de Chromium.
-
-## Para cerrar la entrega
-
-- Completar la revisión final de las pantallas en móvil y escritorio, incluyendo teclado y contraste.
-- Compartir los dos enlaces con la persona que solicitó la prueba, tras la revisión del candidato.
-
-Los archivos de entorno y los resultados temporales de pruebas están excluidos de Git. El material personal permanece en una carpeta fuera de los repositorios.
+Cada repositorio incluye instrucciones de instalación, variables de entorno y comandos de pruebas en su README.

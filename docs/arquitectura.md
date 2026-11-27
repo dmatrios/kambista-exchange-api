@@ -24,7 +24,7 @@ La API solicita una cotización a `SUNAT_URL` durante el inicio y luego cada 30 
 - El resultado se redondea a dos decimales con `ROUND_HALF_UP`.
 - Cada operación guarda la tasa aplicada, compra, venta, fuente, fecha de la cotización y fecha de operación para conservar el resultado aunque cambie la cotización.
 
-Las fórmulas siguen los requisitos compartidos. Se eligió ROUND_HALF_UP para resolver el redondeo de forma consistente.
+Las fórmulas corresponden al enunciado. El redondeo ROUND_HALF_UP mantiene el mismo criterio en el cálculo del servidor y en la estimación de la web.
 
 ## Fechas e historial
 
@@ -40,10 +40,6 @@ Las operaciones se guardan en UTC. Los parámetros de historial son días calend
 - Helmet, CORS configurable, validación de variables de entorno y guards JWT protegen la API.
 - El historial restringe usuarios a sus operaciones; un admin puede indicar otro `userId`.
 - Las credenciales de desarrollo se proporcionan como ejemplo. No usar esos valores en otros entornos.
-
-## Estado
-
-El 27 de noviembre de 2026 se construyó la imagen de la API y se iniciaron la API y MongoDB con Docker Compose. Ambos servicios pasaron sus comprobaciones de salud. Desde los endpoints de Nuxt se registró una cuenta de prueba, se inició sesión y se consultó la cotización del proveedor. Una conversión de USD 10 devolvió PEN 34.84 y el historial del usuario incluyó el mismo identificador de operación. El importe corresponde a la tasa de esa ejecución.
 
 ## Recorrido de una operación
 
