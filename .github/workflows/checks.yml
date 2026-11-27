@@ -10,6 +10,16 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:8.0.38-noble
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -22,4 +32,7 @@ jobs:
       - run: pnpm run format:check
       - run: pnpm test --runInBand
       - run: pnpm run test:e2e --runInBand
+      - run: pnpm run test:integration
+        env:
+          MONGODB_TEST_URI: mongodb://127.0.0.1:27017/kambista_test
       - run: pnpm run build

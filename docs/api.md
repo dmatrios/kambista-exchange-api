@@ -27,11 +27,21 @@ Respuesta `200`:
 ```json
 {
   "access_token":"<jwt>",
+  "refresh_token":"<token_rotativo>",
+  "refresh_expires_at":"2026-12-04T15:00:00.000Z",
   "usuario":{"id":"<id>","nombre":"Juan Pérez","email":"juan@example.com","rol":"user"}
 }
 ```
 
 El token expira en 15 minutos por defecto; se configura con `JWT_ACCESS_TTL_SECONDS`. Credenciales inválidas responden con el mismo mensaje.
+
+## Renovación y cierre de sesión
+
+`POST /auth/refresh` recibe `{"refresh_token":"<token_rotativo>"}` y devuelve `200` con el mismo formato que el login y un nuevo refresh token. Admite 30 solicitudes por minuto por IP.
+
+`POST /auth/logout` recibe el mismo cuerpo y revoca la sesión; responde `204`. Las peticiones con JWT de esa sesión pasan a responder `401`, aunque el JWT no haya vencido. Estos dos endpoints se autentican mediante el refresh token, sin exigir un JWT vigente.
+
+La duración absoluta de sesión se configura con `JWT_REFRESH_TTL_SECONDS` y es de 7 días por defecto. Consulta [Sesiones](sesiones.md) para la rotación, detección de reutilización y concurrencia.
 
 ## Sesión actual
 
@@ -79,6 +89,20 @@ El importe final se calcula en el servidor usando aritmética decimal y se redon
 Las dos fechas son obligatorias y usan formato `YYYY-MM-DD`. Se interpretan como días calendario de Lima, con inicio y fin inclusivos. Se devuelve un array ordenado de más reciente a más antiguo.
 
 Un usuario normal consulta su historial. Si envía `userId`, se ignora su contenido, incluso cuando la cadena tiene un formato distinto al de MongoDB. Un admin puede proporcionar el ID válido de otra cuenta. Si lo omite, consulta su propio historial.
+
+### Paginación
+
+Añadir `page` o `limit` activa la respuesta paginada. `page` empieza en 1; `limit` admite de 1 a 100 y su valor predeterminado es 20. Se ordena por fecha descendente y, en caso de empate, por ID descendente. Un rango sin resultados devuelve `items: []`, `total: 0` y `pages: 0`. Una página posterior a la última devuelve una lista vacía sin cambiar el total.
+
+```text
+GET /transactions/history?startDate=2026-11-01&endDate=2026-11-27&page=1&limit=20
+```
+
+```json
+{"items":[],"total":0,"page":1,"limit":20,"pages":0}
+```
+
+Sin ambos parámetros se mantiene el array del contrato inicial. Los clientes nuevos deben usar paginación para limitar el tamaño de la respuesta. La web la usa en todas las consultas de historial.
 
 ## Detalle de operación
 

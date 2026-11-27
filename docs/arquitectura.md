@@ -36,6 +36,7 @@ Las operaciones se guardan en UTC. Los parámetros de historial son días calend
 - Las contraseñas se almacenan con bcrypt (coste 12); el hash se excluye de consultas y respuestas públicas.
 - El registro siempre asigna el rol `user`; las credenciales inválidas producen el mismo mensaje.
 - JWT HS256 tiene emisor y audiencia definidos, con duración configurable (15 minutos por defecto).
+- El login crea una sesión persistida. La renovación rota el token con una actualización atómica y el logout revoca la sesión. El rol y la vigencia se comprueban en cada petición. La decisión y la ventana de concurrencia se explican en [Sesiones](sesiones.md).
 - Registro e inicio de sesión tienen límite de 5 solicitudes por minuto.
 - Helmet, CORS configurable, validación de variables de entorno y guards JWT protegen la API.
 - El historial restringe usuarios a sus operaciones; un admin puede indicar otro `userId`.
@@ -66,7 +67,14 @@ La API comprueba JWT y rol antes de abrir el canal y cierra la conexión cuando 
 | Colección | Contenido e índices |
 | --- | --- |
 | users | Nombre, correo único, hash de contraseña y rol |
+| sessions | Usuario, generación de renovación, vencimiento y revocación. Índice TTL por vencimiento; sin tokens utilizables |
 | exchangerates | Compra, venta, fuente, fecha y momento de obtención |
 | transactions | Usuario, cotización, importes, tasa y fecha. Índice por usuario y fecha |
 
 Las relaciones usan ObjectId. Los importes se guardan como Decimal128. Cada operación incluye una copia de los datos de la cotización para que el historial pueda mostrar el cálculo original.
+
+## Paginación y observabilidad
+
+La web solicita páginas de 20 operaciones. La API acepta de 1 a 100 por página y usa una agregación con `$facet` para devolver los registros y el total en la misma lectura. El orden combina fecha e ID para resolver empates. La paginación por desplazamiento permite ir a una página concreta; con nuevas operaciones concurrentes, las posiciones pueden cambiar entre consultas. Para volúmenes grandes o navegación estable durante escrituras continuas, conviene sustituirla por cursores. Sin parámetros de paginación se conserva el array del contrato inicial.
+
+El proceso emite JSON. Un middleware HTTP registra `requestId`, método, ruta, usuario, código de respuesta y duración, también en rechazos de guards y validación. `X-Request-Id` permite relacionar una respuesta con su log. No se registran cuerpos, cookies, cabeceras de autorización ni valores de consulta. Las rutas se registran con sus parámetros normalizados para evitar incluir datos enviados en la URL. Los canales SSE registran su duración al cerrarse.

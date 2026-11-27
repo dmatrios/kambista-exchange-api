@@ -174,6 +174,7 @@ Para volver del modo Docker al desarrollo con Node, ejecuta `docker compose stop
 | `CORS_ORIGIN` | `http://localhost:3000` |
 | `JWT_ACCESS_SECRET` | Secreto de firma del entorno |
 | `JWT_ACCESS_TTL_SECONDS` | `900` segundos |
+| `JWT_REFRESH_TTL_SECONDS` | `604800` segundos; duración absoluta de la sesión |
 | `SUNAT_URL` | Endpoint definido en `.env.example` |
 | `EXCHANGE_RATE_MAX_AGE_MS` | `90000` milisegundos |
 | `LOCAL_ADMIN_EMAIL` | Correo de la cuenta de prueba administradora |
@@ -202,15 +203,30 @@ pnpm run test:e2e --runInBand
 pnpm run build
 ```
 
-Las pruebas unitarias cubren autenticación, cálculos, permisos y eventos. Las pruebas HTTP comprueban salud, validaciones, permisos del historial y los contratos de respuesta. Usan repositorios controlados y no necesitan MongoDB. El recorrido con datos reales necesita MongoDB y acceso al proveedor. El workflow de GitHub ejecuta las comprobaciones de código al subir cambios.
+Las pruebas unitarias cubren autenticación, cálculos, permisos y eventos. Las pruebas HTTP comprueban salud, validaciones, permisos del historial y los contratos de respuesta. Usan repositorios controlados y no necesitan MongoDB.
+
+### Integración con MongoDB
+
+Con MongoDB activo, ejecuta este comando desde PowerShell. Carga la conexión de tu `.env` sin mostrarla en pantalla.
+
+```powershell
+pnpm run test:integration:local
+```
+
+En CI o con otra instancia de pruebas, configura `MONGODB_TEST_URI` y ejecuta `pnpm run test:integration`. La suite crea una base `kambista_test_<id>` y la elimina al terminar. Comprueba registro → login → conversión → historial, permisos, paginación, renovación concurrente, reutilización de tokens, cierre de sesión y logs. Usa MongoDB y los adaptadores reales; solo sustituye el proveedor SUNAT por una cotización fija para que el resultado sea reproducible y no dependa de internet.
+
+GitHub Actions ejecuta estas pruebas con un servicio MongoDB, además de lint, formato y compilación. El recorrido de navegador con ambos repositorios se explica en el [README del frontend](https://github.com/dmatrios/kambista-exchange-web#pruebas-y-compilación).
 
 ## Alcance y documentación
 
 Se admiten USD y PEN. USD a PEN multiplica por venta y PEN a USD divide entre compra. El cálculo usa Decimal.js, se redondea a dos decimales y se guarda con Decimal128. Cada operación conserva la tasa que se usó para calcularla.
 
-Las sesiones vencen a los 15 minutos por defecto. Refresh tokens, paginación del historial y logging estructurado quedan como mejoras pendientes. Los avisos en vivo funcionan en una instancia de la API; un despliegue con varias instancias requiere compartir esos eventos.
+El acceso dura 15 minutos y se renueva mediante tokens rotativos durante una sesión de hasta 7 días. El cierre de sesión revoca el acceso. El historial admite `page` y `limit`; la web consulta páginas de 20 operaciones. Sin esos parámetros, la API conserva el array del contrato inicial. Los logs HTTP son JSON e incluyen identificador de petición, usuario, endpoint, estado y duración; excluyen credenciales, cuerpos y valores de consulta.
+
+Los avisos en vivo funcionan en una instancia de la API; un despliegue con varias instancias requiere compartir esos eventos y el almacenamiento del limitador de autenticación.
 
 - [Rutas y respuestas](docs/api.md)
 - [Arquitectura y modelo de datos](docs/arquitectura.md)
+- [Renovación y revocación de sesiones](docs/sesiones.md)
 - [Guía de contribución](CONTRIBUTING.md)
 - [Alcance, requisitos y limitaciones](docs/entrega.md)
