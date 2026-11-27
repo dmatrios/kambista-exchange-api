@@ -1,5 +1,11 @@
 import { Controller, Get, Sse, Query, UseGuards } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+  ApiProperty,
+  ApiPropertyOptional,
+} from '@nestjs/swagger';
 import {
   IsMongoId,
   IsOptional,
@@ -20,11 +26,21 @@ class UserSearchQuery {
   @IsString()
   @MinLength(2)
   @MaxLength(80)
+  @ApiProperty({
+    minLength: 2,
+    maxLength: 80,
+    example: 'Juan',
+    description: 'Parte del nombre o correo de la persona',
+  })
   search!: string;
 }
 class ActivityQuery {
   @IsOptional()
   @IsMongoId()
+  @ApiPropertyOptional({
+    example: '65a000000000000000000001',
+    description: 'Limitar la actividad a una cuenta',
+  })
   userId?: string;
 }
 

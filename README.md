@@ -202,7 +202,7 @@ pnpm run test:e2e --runInBand
 pnpm run build
 ```
 
-Las pruebas unitarias cubren autenticación, cálculos, permisos y eventos. La prueba HTTP comprueba salud. El recorrido con datos reales necesita MongoDB y acceso al proveedor. El workflow de GitHub ejecuta las comprobaciones de código al subir cambios.
+Las pruebas unitarias cubren autenticación, cálculos, permisos y eventos. Las pruebas HTTP comprueban salud, validaciones, permisos del historial y los contratos de respuesta. Usan repositorios controlados y no necesitan MongoDB. El recorrido con datos reales necesita MongoDB y acceso al proveedor. El workflow de GitHub ejecuta las comprobaciones de código al subir cambios.
 
 ## Alcance y documentación
 

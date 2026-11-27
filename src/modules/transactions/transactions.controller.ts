@@ -8,7 +8,18 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { IsMongoId } from 'class-validator';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+  ApiCreatedResponse,
+  ApiOkResponse,
+  ApiProperty,
+} from '@nestjs/swagger';
+import {
+  TransactionResponseDto,
+  TransactionDetailResponseDto,
+} from './dto/transaction-response.dto';
 import type { AuthenticatedUser } from '../../shared/authenticated-user';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -18,6 +29,10 @@ import { TransactionsService } from './transactions.service';
 
 class TransactionIdParams {
   @IsMongoId()
+  @ApiProperty({
+    example: '65a000000000000000000099',
+    description: 'Número de operación',
+  })
   id!: string;
 }
 
@@ -30,6 +45,7 @@ export class TransactionsController {
 
   @Post()
   @ApiOperation({ summary: 'Solicitar una conversión USD/PEN' })
+  @ApiCreatedResponse({ type: TransactionResponseDto })
   create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() body: CreateTransactionDto,
@@ -38,6 +54,7 @@ export class TransactionsController {
   }
 
   @Get('history')
+  @ApiOkResponse({ type: [TransactionResponseDto] })
   @ApiOperation({
     summary: 'Consultar el historial propio o, para admin, el de otro usuario',
   })
@@ -49,6 +66,7 @@ export class TransactionsController {
   }
 
   @Get(':id')
+  @ApiOkResponse({ type: TransactionDetailResponseDto })
   @ApiOperation({
     summary: 'Consultar una operación propia o, para admin, de otra cuenta',
   })

@@ -78,7 +78,7 @@ El importe final se calcula en el servidor usando aritmética decimal y se redon
 
 Las dos fechas son obligatorias y usan formato `YYYY-MM-DD`. Se interpretan como días calendario de Lima, con inicio y fin inclusivos. Se devuelve un array ordenado de más reciente a más antiguo.
 
-Un usuario normal solo puede consultar su historial; un `userId` enviado por este rol se ignora. Un admin puede proporcionar `userId`; si lo omite, consulta su propio historial.
+Un usuario normal consulta su historial. Si envía `userId`, se ignora su contenido, incluso cuando la cadena tiene un formato distinto al de MongoDB. Un admin puede proporcionar el ID válido de otra cuenta. Si lo omite, consulta su propio historial.
 
 ## Detalle de operación
 

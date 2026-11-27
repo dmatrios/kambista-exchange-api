@@ -7,7 +7,14 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiTags,
+  ApiOkResponse,
+  ApiCreatedResponse,
+} from '@nestjs/swagger';
+import { UserResponseDto, LoginResponseDto } from './dto/auth-response.dto';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
@@ -33,6 +40,7 @@ export class AuthController {
   @UseGuards(ThrottlerGuard)
   @Post('register')
   @ApiOperation({ summary: 'Registrar una cuenta de usuario' })
+  @ApiCreatedResponse({ type: UserResponseDto })
   register(@Body() body: RegisterDto) {
     return this.auth.register(body);
   }
@@ -41,6 +49,7 @@ export class AuthController {
   @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Iniciar sesión' })
+  @ApiOkResponse({ type: LoginResponseDto })
   login(@Body() body: LoginDto) {
     return this.auth.login(body);
   }

@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import Decimal from 'decimal.js';
+import { isMongoId } from 'class-validator';
 import type { AuthenticatedUser } from '../../shared/authenticated-user';
 import { UserRole } from '../../shared/user-role';
 import { ExchangeRatesService } from '../exchange-rates/exchange-rates.service';
@@ -99,6 +100,13 @@ export class TransactionsService {
     user: AuthenticatedUser,
     query: HistoryQueryDto,
   ): Promise<TransactionResponse[]> {
+    if (
+      user.role === UserRole.Admin &&
+      query.userId &&
+      !isMongoId(query.userId)
+    ) {
+      throw new BadRequestException('El ID de usuario no es válido.');
+    }
     const start = limaDayStartUtc(query.startDate);
     const endStart = limaDayStartUtc(query.endDate);
     if (endStart < start) {
