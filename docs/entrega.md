@@ -25,11 +25,18 @@ La aplicación tiene límite de solicitudes en autenticación, caché de cotizac
 
 Los refresh tokens, la paginación y el logging estructurado quedan pendientes. El contrato actual de historial devuelve un array.
 
+## Publicación
+
+Los dos repositorios están publicados en la rama `main`.
+
+- [API](https://github.com/dmatrios/kambista-exchange-api)
+- [Web](https://github.com/dmatrios/kambista-exchange-web)
+
+El 27 de noviembre de 2026 pasaron las comprobaciones de GitHub Actions desde una copia limpia de cada repositorio. La API completó instalación, lint, formato, pruebas y build. La web completó además tipos y las pruebas de Chromium.
+
 ## Para cerrar la entrega
 
 - Comparar endpoints, roles y criterios de aceptación con el enunciado original.
 - Revisar las pantallas con el evaluador y completar la revisión visual de tamaños y contraste.
-- Crear los dos repositorios remotos, revisar los archivos de entrega y publicar los commits con autorización.
-- Comprobar la primera ejecución de los workflows en GitHub.
 
 Los archivos de entorno y los resultados temporales de pruebas están excluidos de Git. El material personal permanece en una carpeta fuera de los repositorios.

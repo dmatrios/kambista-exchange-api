@@ -2,7 +2,7 @@
 
 API para cambiar dólares y soles, guardar las operaciones y consultar su historial. Está construida con NestJS, TypeScript y MongoDB.
 
-Este repositorio contiene el backend. La interfaz está en `kambista-exchange-web`. Para probar la aplicación completa, primero inicia este backend y después la web.
+Este repositorio contiene el backend. La interfaz está en [kambista-exchange-web](https://github.com/dmatrios/kambista-exchange-web). Para probar la aplicación completa, primero inicia este backend y después la web.
 
 ## Qué necesitas
 
@@ -26,7 +26,14 @@ corepack enable
 corepack prepare pnpm@11.5.1 --activate
 ```
 
-Los comandos de este README se ejecutan **dentro de la carpeta `kambista-exchange-api`**. Los ejemplos funcionan en PowerShell.
+## Descargar el código
+
+```powershell
+git clone https://github.com/dmatrios/kambista-exchange-api.git
+cd kambista-exchange-api
+```
+
+Si ya tienes el repositorio descargado, abre una terminal en su carpeta. Los comandos siguientes se ejecutan **dentro de `kambista-exchange-api`**. Los ejemplos funcionan en PowerShell.
 
 ## Primera instalación
 
