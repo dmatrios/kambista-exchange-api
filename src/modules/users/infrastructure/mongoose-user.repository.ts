@@ -12,6 +12,11 @@ import { User } from './user.schema';
 export class MongooseUserRepository implements UserRepositoryPort {
   constructor(@InjectModel(User.name) private readonly users: Model<User>) {}
 
+  async findById(id: string): Promise<UserRecord | null> {
+    const user = await this.users.findById(id).exec();
+    return user ? this.toRecord(user) : null;
+  }
+
   async findByEmail(
     email: string,
     includePasswordHash = false,

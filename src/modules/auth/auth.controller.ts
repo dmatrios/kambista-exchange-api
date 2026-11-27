@@ -23,6 +23,8 @@ import { RegisterDto } from './dto/register.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
 import type { AuthenticatedUser } from '../../shared/authenticated-user';
+import { RefreshTokenDto } from './dto/refresh-token.dto';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -52,5 +54,22 @@ export class AuthController {
   @ApiOkResponse({ type: LoginResponseDto })
   login(@Body() body: LoginDto) {
     return this.auth.login(body);
+  }
+
+  @Post('refresh')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(ThrottlerGuard)
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  @ApiOperation({ summary: 'Renovar el acceso y rotar el refresh token' })
+  @ApiOkResponse({ type: LoginResponseDto })
+  refresh(@Body() body: RefreshTokenDto) {
+    return this.auth.refresh(body.refresh_token);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Revocar la sesión y sus tokens de acceso' })
+  logout(@Body() body: RefreshTokenDto) {
+    return this.auth.logout(body.refresh_token);
   }
 }

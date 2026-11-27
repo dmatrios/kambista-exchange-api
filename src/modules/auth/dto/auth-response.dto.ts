@@ -21,6 +21,17 @@ export class LoginResponseDto {
   })
   access_token!: string;
 
+  @ApiProperty({
+    description: 'Token de renovación rotativo. No guardar en localStorage.',
+  })
+  refresh_token!: string;
+
+  @ApiProperty({
+    format: 'date-time',
+    description: 'Vencimiento absoluto de la sesión.',
+  })
+  refresh_expires_at!: string;
+
   @ApiProperty({ type: UserResponseDto })
   usuario!: UserResponseDto;
 }

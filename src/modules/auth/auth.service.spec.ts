@@ -4,6 +4,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { UserRole } from '../../shared/user-role';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
+import { SessionsService } from './sessions.service';
 
 describe('AuthService', () => {
   const users = {
@@ -11,6 +12,13 @@ describe('AuthService', () => {
     create: jest.fn(),
   };
   const jwt = { signAsync: jest.fn() };
+  const sessions = {
+    create: jest.fn().mockResolvedValue({
+      id: 'session-1',
+      expiresAt: new Date('2030-01-01'),
+    }),
+    token: jest.fn().mockReturnValue('refresh-token'),
+  };
   let service: AuthService;
 
   beforeEach(() => {
@@ -18,6 +26,7 @@ describe('AuthService', () => {
     service = new AuthService(
       users as unknown as UsersService,
       jwt as unknown as JwtService,
+      sessions as unknown as SessionsService,
     );
   });
 
@@ -61,8 +70,6 @@ describe('AuthService', () => {
   });
 
   it('returns a token for valid credentials', async () => {
-    const passwordHash =
-      '$2b$12$R9h/cIPz0gi.URNNX3kh2e5pF3qT9qv/cb6Zkq6C5rXRxZb3G2vM6';
     // Hash a known password in the test so the comparison uses a valid bcrypt hash.
     const { hash } = await import('bcryptjs');
     const validHash = await hash('password123', 4);
@@ -86,9 +93,13 @@ describe('AuthService', () => {
       email: 'ana@example.com',
       rol: 'user',
     });
-    expect(jwt.signAsync).toHaveBeenCalledWith({ sub: 'user-1', rol: 'user' });
+    expect(jwt.signAsync).toHaveBeenCalledWith({
+      sub: 'user-1',
+      rol: 'user',
+      sid: 'session-1',
+    });
+    expect(result.refresh_token).toBe('refresh-token');
     expect(result.usuario).not.toHaveProperty('passwordHash');
-    expect(passwordHash).toContain('$2b$');
   });
 
   it('does not reveal whether the email exists on login failure', async () => {

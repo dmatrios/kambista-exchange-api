@@ -16,6 +16,11 @@ export function validateEnvironment(
   positiveInteger(env.PORT, 3001, 'PORT', 65_535);
   positiveInteger(env.JWT_ACCESS_TTL_SECONDS, 900, 'JWT_ACCESS_TTL_SECONDS');
   positiveInteger(
+    env.JWT_REFRESH_TTL_SECONDS,
+    604800,
+    'JWT_REFRESH_TTL_SECONDS',
+  );
+  positiveInteger(
     env.EXCHANGE_RATE_MAX_AGE_MS,
     90_000,
     'EXCHANGE_RATE_MAX_AGE_MS',

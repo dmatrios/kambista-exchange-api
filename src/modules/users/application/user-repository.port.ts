@@ -18,6 +18,7 @@ export interface NewUserRecord {
 export const USER_REPOSITORY = Symbol('USER_REPOSITORY');
 
 export interface UserRepositoryPort {
+  findById(id: string): Promise<UserRecord | null>;
   findByEmail(
     email: string,
     includePasswordHash?: boolean,

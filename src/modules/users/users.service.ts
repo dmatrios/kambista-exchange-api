@@ -32,4 +32,8 @@ export class UsersService {
     if (query.trim().length < 2) return Promise.resolve([]);
     return this.users.search(query);
   }
+
+  findById(id: string): Promise<UserRecord | null> {
+    return this.users.findById(id);
+  }
 }

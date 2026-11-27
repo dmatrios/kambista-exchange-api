@@ -8,10 +8,16 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { JwtStrategy } from './jwt.strategy';
+import { MongooseModule } from '@nestjs/mongoose';
+import { SessionsService } from './sessions.service';
+import { SESSION_REPOSITORY } from './application/session-repository.port';
+import { MongooseSessionRepository } from './infrastructure/mongoose-session.repository';
+import { Session, SessionSchema } from './infrastructure/session.schema';
 
 @Module({
   imports: [
     UsersModule,
+    MongooseModule.forFeature([{ name: Session.name, schema: SessionSchema }]),
     PassportModule,
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 5 }]),
     JwtModule.registerAsync({
@@ -28,7 +34,13 @@ import { JwtStrategy } from './jwt.strategy';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtStrategy, JwtAuthGuard],
+  providers: [
+    AuthService,
+    JwtStrategy,
+    JwtAuthGuard,
+    SessionsService,
+    { provide: SESSION_REPOSITORY, useClass: MongooseSessionRepository },
+  ],
   exports: [JwtAuthGuard],
 })
 export class AuthModule {}
