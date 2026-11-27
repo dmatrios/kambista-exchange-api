@@ -33,6 +33,34 @@ Playwright usa respuestas simuladas para repetir escenarios de forma estable. La
 | Dos repositorios públicos | API y web publicadas con historial de commits descriptivos |
 | Instrucciones de ejecución | README y .env.example en cada repositorio |
 
+## Puntos extra senior
+
+Estado de los ocho aspectos del enunciado original.
+
+| Aspecto | Estado | Qué hay en el proyecto |
+| --- | --- | --- |
+| Rate limiting en auth | Implementado | Registro y login limitados a 5 solicitudes por minuto por IP con ThrottlerGuard. El límite cuenta todos los intentos |
+| Refresh tokens | Pendiente | El JWT vence a los 15 minutos por defecto y se vuelve a iniciar sesión |
+| Paginación en historial | Pendiente | El historial conserva el array original. El límite de 50 resultados de Actividad corresponde a otra consulta y no es paginación |
+| Caché del tipo de cambio | Implementado | ExchangeRatesService conserva la última cotización en memoria y comprueba su vigencia antes de usarla |
+| Logging estructurado | Pendiente | Hay mensajes de Nest para inicio y sincronización. Falta el registro estructurado de usuario, endpoint y duración |
+| Manejo de errores robusto | Implementado | Errores de validación, credenciales, duplicados, permisos, operación inexistente y cotización ausente o vencida. La web muestra errores y permite reintentar |
+| Tests E2E | Parcial | Playwright cubre login, conversión e historial con respuestas simuladas. Las pruebas HTTP cubren contratos. Falta automatizar el recorrido completo desde registro con MongoDB real |
+| Decisiones documentadas | Implementado | README y arquitectura explican Decimal.js, redondeo, persistencia de tasas, vigencia de cotización, fechas de Lima y permisos |
+
+El balance es de cuatro aspectos implementados, uno parcial y tres pendientes.
+
+## Otros criterios con puntuación adicional
+
+| Criterio | Evidencia para la revisión técnica |
+| --- | --- |
+| Arquitectura backend | Módulos por responsabilidad, inyección de dependencias, puertos de repositorio, adaptadores Mongoose y cálculo puro en dominio |
+| Arquitectura frontend | Páginas, componentes, composables, Pinia y rutas servidoras de Nuxt con responsabilidades propias |
+| Código limpio | Componentes compartidos para campos, calendario y comprobantes. Utilidades de cálculo y presentación. Lint, formato, tipos y pruebas en CI |
+| Detalles de UI/UX | Estados de carga, error y vacío, validación de montos, calendario, foco del modal y vistas adaptadas a móvil. La revisión completa de teclado y contraste sigue pendiente |
+
+La actividad administrativa en vivo, el detalle de operación y Docker son mejoras adicionales. Los avisos SSE se comprobaron también con Nuxt, la API y MongoDB reales.
+
 ## Mejoras incluidas
 
 La aplicación tiene límite de solicitudes en autenticación, caché de cotización, control de vigencia, manejo de errores, Docker y comprobante de la operación. Ambos repositorios incluyen un workflow para instalar, revisar, probar y compilar.
